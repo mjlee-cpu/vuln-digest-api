@@ -31,7 +31,8 @@ steps:
   - label: ":mag: Smoke test"
     env:
       COMPOSE_PROJECT_NAME: "vuln-digest-smoke-${BUILDKITE_BUILD_NUMBER}"
+      IMAGE_TAG: "${BUILDKITE_COMMIT}"
     command: |
       trap 'docker compose down --volumes' EXIT
-      docker compose up -d --build --wait app
+      docker compose up -d --wait app
       docker compose exec -T app python -c "import urllib.request;print(urllib.request.urlopen('http://127.0.0.1:8000/health').read())"
