@@ -2,7 +2,7 @@
 # 외부로 포트를 열지 않는다. 컨테이너끼리는 서비스 이름(db)으로 접속한다.
 services:
   app:
-    build: .
+    image: vuln-digest-api:${IMAGE_TAG}
     environment:
       DATABASE_URL: postgresql://app:app@db:5432/vuln
     depends_on:
