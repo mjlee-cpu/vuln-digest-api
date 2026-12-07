@@ -1,0 +1,12 @@
+# 기존 Airflow Helm 릴리스(airflow, namespace orchestration, chart 1.22.0)에 DAG ConfigMap을 붙이는 값.
+# 차트의 최상위 volumes/volumeMounts는 api-server, dag-processor, scheduler, triggerer와 워커 pod 템플릿에 적용됨(dry-run으로 확인).
+# 폴더 통째로 마운트하면 ConfigMap의 심볼릭 링크를 Airflow가 순환으로 보고 dag-processor가 죽는다 -> 파일 하나를 subPath로 마운트한다.
+# 주의: subPath 마운트는 ConfigMap을 고쳐도 자동 반영되지 않으므로, DAG를 바꾸면 Airflow 구성요소를 재시작해야 한다.
+volumes:
+  - name: vuln-digest-dag
+    configMap:
+      name: vuln-digest-dag
+volumeMounts:
+  - name: vuln-digest-dag
+    mountPath: /opt/airflow/dags/vuln_digest_daily.py
+    subPath: vuln_digest_daily.py

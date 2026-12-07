@@ -6,3 +6,6 @@ tests
 .buildkite
 .pytest_cache
 .ruff_cache
+secret
+data
+deploy

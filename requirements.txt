@@ -1,3 +1,5 @@
 psycopg[binary]>=3.2,<4
 fastapi
 uvicorn
+defusedxml
+playwright==1.65.3

@@ -5,6 +5,9 @@ services:
     image: vuln-digest-api:${IMAGE_TAG}
     environment:
       DATABASE_URL: postgresql://app:app@db:5432/vuln
+      DATA_ROOT: /data
+    volumes:
+      - app-data:/data
     depends_on:
       db:
         condition: service_healthy
@@ -39,3 +42,6 @@ services:
     command: >
       sh -c "pip install --quiet -r requirements.txt -r requirements-dev.txt &&
              pytest"
+
+volumes:
+  app-data:
