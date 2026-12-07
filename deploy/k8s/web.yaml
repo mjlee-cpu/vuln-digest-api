@@ -1,0 +1,50 @@
+# 날짜 필터 웹 대시보드 (FastAPI). 읽기만 하며 DB만 필요하다.
+# 인증이 없으므로 Ingress로 열지 않고 ClusterIP로만 둔다. 접속은 kubectl port-forward.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vuln-digest-web
+  namespace: orchestration
+  labels: {app: vuln-digest-web}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: vuln-digest-web}
+  template:
+    metadata:
+      labels: {app: vuln-digest-web}
+    spec:
+      containers:
+        - name: web
+          image: vuln-digest-api:local   # 레지스트리가 없어 노드에 직접 올린 이미지를 쓴다
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_URL   # Slack 토큰은 웹에 필요 없으므로 이 키만 넣는다
+              valueFrom:
+                secretKeyRef:
+                  name: vuln-digest
+                  key: DATABASE_URL
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health, port: 8000}
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vuln-digest-web
+  namespace: orchestration
+spec:
+  type: ClusterIP
+  selector: {app: vuln-digest-web}
+  ports:
+    - port: 80
+      targetPort: 8000

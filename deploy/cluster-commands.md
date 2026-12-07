@@ -39,3 +39,13 @@ Airflow UI에서 `vuln_digest_daily`를 켜고 수동 실행. 실패 시 pod 로
 - helm upgrade 때 완료된 Job(airflow-run-airflow-migrations, airflow-create-user)이 남아 있으면 "field is immutable"로 실패한다. 업그레이드 전에 `kubectl -n orchestration delete job airflow-run-airflow-migrations airflow-create-user --ignore-not-found`.
 - DAG를 고친 뒤에는 `kubectl create configmap vuln-digest-dag --from-file=... --dry-run=client -o yaml | kubectl apply -f -` 후 api-server, dag-processor, scheduler, triggerer를 `rollout restart` (subPath는 자동 반영 안 됨).
 - 되돌리기: `helm rollback airflow 2 -n orchestration` (리비전 2가 DAG 적용 전).
+
+## F. 웹 대시보드 (되돌리기: kubectl -n orchestration delete -f web.yaml)
+```bash
+kubectl apply -f collect-once.yaml   # DB가 비어 있을 때 수집 1회 (Slack 없음)
+kubectl apply -f web.yaml            # Deployment + ClusterIP Service
+kubectl -n orchestration port-forward svc/vuln-digest-web 8000:80   # http://localhost:8000/dashboard
+```
+- 인증이 없어 Ingress로 열지 않는다. 외부에 열려면 Basic Auth 등을 먼저 붙인다.
+- 날짜 파라미터는 `from`, `to` (예: `/dashboard?from=2021-12-01&to=2021-12-31`).
+- 이미지를 다시 import한 뒤에는 `kubectl -n orchestration rollout restart deploy/vuln-digest-web`.

@@ -1,0 +1,36 @@
+# 수집만 1회 실행하는 Job (Slack 전송 없음). 대시보드에 데이터를 채울 때 쓴다.
+# 완료 후 삭제: kubectl -n orchestration delete job vuln-digest-collect-once
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vuln-digest-collect-once
+  namespace: orchestration
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 1800
+  ttlSecondsAfterFinished: 3600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: collect
+          image: vuln-digest-api:local
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "app.pipeline"]
+          env:
+            - name: DATA_ROOT
+              value: /data
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: vuln-digest
+                  key: DATABASE_URL
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 1Gi}
+      volumes:
+        - name: data
+          emptyDir: {}
