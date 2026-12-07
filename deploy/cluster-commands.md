@@ -43,9 +43,10 @@ Airflow UI에서 `vuln_digest_daily`를 켜고 수동 실행. 실패 시 pod 로
 ## F. 웹 대시보드 (되돌리기: kubectl -n orchestration delete -f web.yaml)
 ```bash
 kubectl apply -f collect-once.yaml   # DB가 비어 있을 때 수집 1회 (Slack 없음)
-kubectl apply -f web.yaml            # Deployment + ClusterIP Service
-kubectl -n orchestration port-forward svc/vuln-digest-web 8000:80   # http://localhost:8000/dashboard
+kubectl apply -f web.yaml            # Deployment + NodePort Service (30800)
+# VPN 안에서 http://192.168.22.35:30800/dashboard (노드 3개 어디든 같은 포트)
 ```
-- 인증이 없어 Ingress로 열지 않는다. 외부에 열려면 Basic Auth 등을 먼저 붙인다.
+- 인증이 없어 VPN 안에서만 접속한다. 외부망에 열려면 Basic Auth 등을 먼저 붙인다.
+- NodePort 기본 범위는 30000-32767이라 8000번은 쓸 수 없다.
 - 날짜 파라미터는 `from`, `to` (예: `/dashboard?from=2021-12-01&to=2021-12-31`).
 - 이미지를 다시 import한 뒤에는 `kubectl -n orchestration rollout restart deploy/vuln-digest-web`.

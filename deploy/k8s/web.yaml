@@ -1,5 +1,5 @@
 # 날짜 필터 웹 대시보드 (FastAPI). 읽기만 하며 DB만 필요하다.
-# 인증이 없으므로 Ingress로 열지 않고 ClusterIP로만 둔다. 접속은 kubectl port-forward.
+# 인증이 없으므로 Ingress로 열지 않는다. NodePort 30800으로 VPN 안에서만 접속한다.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -43,8 +43,9 @@ metadata:
   name: vuln-digest-web
   namespace: orchestration
 spec:
-  type: ClusterIP
+  type: NodePort   # VPN 안에서 http://<노드 IP>:30800 으로 바로 접속. 인증이 없으므로 외부망에 열지 않는다.
   selector: {app: vuln-digest-web}
   ports:
     - port: 80
       targetPort: 8000
+      nodePort: 30800   # k3s 기본 범위는 30000-32767이라 8000은 쓸 수 없다
