@@ -1,7 +1,7 @@
-"""Airflow DAG: 하루 한 번 pod 하나로 수집 -> PNG -> Slack 전송.
+"""Airflow DAG: 하루 한 번 pod 하나로 수집 -> Slack 메시지 전송.
 
 pod를 하나로 두는 이유: local-path 볼륨은 노드에 묶여 있어 단계마다 pod를 나누면 파일을 공유할 수 없다.
-이 파일을 Airflow의 dags 폴더에 넣어야 동작한다 (현재 클러스터는 dags 폴더 연결이 없음: 미확인 사항 README 참고).
+이 파일은 ConfigMap(vuln-digest-dag)으로 Airflow pod의 /opt/airflow/dags/에 마운트한다 (deploy/airflow/values-dags.yaml).
 """
 
 from datetime import datetime
